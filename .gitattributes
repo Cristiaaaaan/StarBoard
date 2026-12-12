@@ -1,0 +1,2 @@
+# The UI assets are embedded in the Rust binary; keep GitHub's language stats on the Rust code.
+web/** linguist-detectable=false
