@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StarBoard</title>
+  <meta name="description" content="Dashboard Starlink in tempo reale: antenna, ostruzioni, eventi, router e speed test.">
+  <meta name="theme-color" content="#05070d">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('sb.theme') || 'dark';
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+      <div>
+        <div class="brand-name">StarBoard</div>
+        <div class="brand-sub" data-i18n="app.subtitle"></div>
+      </div>
+    </div>
+    <div class="status" id="status" data-state="connecting">
+      <span class="status-dot"></span>
+      <span class="status-text" id="status-text"></span>
+      <span class="status-meta" id="status-meta"></span>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" data-i18n-title="lang">
+        <button type="button" data-lang="it">IT</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle" data-i18n-title="theme" aria-label="Theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="alerts" id="alerts" hidden></div>
+
+  <main class="grid">
+    <section class="kpis span-12" id="kpis">
+      <article class="kpi" data-kpi="latency"><div class="kpi-label" data-i18n="kpi.latency"></div><div class="kpi-value"><span class="v">—</span><span class="u">ms</span></div><div class="kpi-hint"></div><div class="kpi-spark"></div></article>
+      <article class="kpi" data-kpi="download"><div class="kpi-label" data-i18n="kpi.download"></div><div class="kpi-value"><span class="v">—</span><span class="u"></span></div><div class="kpi-hint" data-i18n="kpi.traffic_hint"></div><div class="kpi-spark"></div></article>
+      <article class="kpi" data-kpi="upload"><div class="kpi-label" data-i18n="kpi.upload"></div><div class="kpi-value"><span class="v">—</span><span class="u"></span></div><div class="kpi-hint" data-i18n="kpi.traffic_hint"></div><div class="kpi-spark"></div></article>
+      <article class="kpi" data-kpi="loss"><div class="kpi-label" data-i18n="kpi.loss"></div><div class="kpi-value"><span class="v">—</span><span class="u">%</span></div><div class="kpi-hint" data-i18n="kpi.loss_hint"></div><div class="kpi-spark"></div></article>
+      <article class="kpi" data-kpi="signal"><div class="kpi-label" data-i18n="kpi.signal"></div><div class="kpi-value"><span class="v">—</span><span class="u">%</span></div><div class="kpi-hint"></div><div class="kpi-ring"></div></article>
+      <article class="kpi" data-kpi="uptime"><div class="kpi-label" data-i18n="kpi.uptime"></div><div class="kpi-value"><span class="v">—</span><span class="u"></span></div><div class="kpi-hint"></div></article>
+    </section>
+
+    <article class="card span-8">
+      <header class="card-head"><h2 data-i18n="card.throughput"></h2><div class="legend" id="tp-legend"></div></header>
+      <div class="chart chart-lg" id="chart-throughput"></div>
+    </article>
+
+    <article class="card span-4 sky-card">
+      <header class="card-head"><h2 data-i18n="card.sky"></h2><span class="meta" id="sky-meta"></span></header>
+      <div class="sky-wrap"><canvas id="sky" width="640" height="640"></canvas><div class="sky-empty" id="sky-empty" data-i18n="sky.unavailable" hidden></div></div>
+      <div class="sky-legend">
+        <span><i class="sw sw-clear"></i><span data-i18n="sky.clear"></span></span>
+        <span><i class="sw sw-obs"></i><span data-i18n="sky.obstructed"></span></span>
+        <span><i class="sw sw-point"></i><span data-i18n="sky.pointing"></span></span>
+        <span><i class="sw sw-ideal"></i><span data-i18n="sky.desired"></span></span>
+      </div>
+      <dl class="facts" id="sky-facts"></dl>
+    </article>
+
+    <article class="card span-8">
+      <header class="card-head"><h2 data-i18n="card.latency"></h2><div class="legend" id="lat-legend"></div></header>
+      <div class="chart chart-lg" id="chart-latency"></div>
+    </article>
+
+    <article class="card span-4">
+      <header class="card-head"><h2 data-i18n="card.alignment"></h2><span class="meta" id="align-meta"></span></header>
+      <div class="align" id="alignment"></div>
+    </article>
+
+    <article class="card span-12">
+      <header class="card-head"><h2 data-i18n="card.events"></h2><span class="meta" id="events-meta"></span></header>
+      <div class="chart chart-timeline" id="chart-events"></div>
+      <ol class="event-list" id="event-list"></ol>
+    </article>
+
+    <article class="card span-8">
+      <header class="card-head">
+        <h2 data-i18n="card.longterm"></h2>
+        <div class="seg" id="range">
+          <button type="button" data-hours="1" data-i18n="range.1"></button>
+          <button type="button" data-hours="6" data-i18n="range.6"></button>
+          <button type="button" data-hours="24" data-i18n="range.24"></button>
+          <button type="button" data-hours="168" data-i18n="range.168"></button>
+        </div>
+      </header>
+      <div class="chart chart-md" id="chart-long-tp"></div>
+      <div class="chart chart-sm" id="chart-long-lat"></div>
+      <p class="empty" id="long-empty" data-i18n="longterm.empty" hidden></p>
+      <p class="note" id="long-meta"></p>
+    </article>
+
+    <article class="card span-4">
+      <header class="card-head"><h2 data-i18n="card.distribution"></h2></header>
+      <div class="chart chart-md" id="chart-dist"></div>
+      <dl class="facts facts-3" id="dist-facts"></dl>
+      <p class="note" id="dist-meta"></p>
+    </article>
+
+    <article class="card span-4 speed-card">
+      <header class="card-head"><h2 data-i18n="card.speedtest"></h2>
+        <label class="select"><span data-i18n="speed.every"></span>
+          <select id="speed-every"></select>
+        </label>
+      </header>
+      <div class="speed" id="speed"></div>
+      <div class="chart chart-sm" id="chart-speed"></div>
+    </article>
+
+    <article class="card span-4">
+      <header class="card-head"><h2 data-i18n="card.power"></h2></header>
+      <dl class="facts facts-3" id="power-facts"></dl>
+      <div class="chart chart-sm" id="chart-power"></div>
+      <p class="empty" id="power-empty" data-i18n="power.none" hidden></p>
+    </article>
+
+    <article class="card span-4">
+      <header class="card-head"><h2 data-i18n="card.boot"></h2></header>
+      <p class="note" data-i18n="boot.subtitle"></p>
+      <div class="chart chart-md" id="chart-boot"></div>
+    </article>
+
+    <article class="card span-8">
+      <header class="card-head"><h2 data-i18n="card.router"></h2><span class="meta" id="router-meta"></span></header>
+      <div id="router"></div>
+    </article>
+
+    <article class="card span-4">
+      <header class="card-head"><h2 data-i18n="card.system"></h2></header>
+      <dl class="facts facts-list" id="system"></dl>
+    </article>
+  </main>
+
+  <footer class="footer"><p id="footer"></p></footer>
+
+  <script src="/assets/vendor/echarts.min.js"></script>
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1630"/>
+      <stop offset="1" stop-color="#05070d"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.68" cy="0.3" r="0.45">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip"><rect x="8" y="8" width="240" height="240" rx="56"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="55.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+  <g clip-path="url(#clip)">
+    <circle cx="176" cy="78" r="80" fill="url(#glow)"/>
+    <path d="M40 112 Q128 40 216 70" fill="none" stroke="#e6ebf5" stroke-opacity="0.16" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+  </g>
+  <path d="M52 196 A76 76 0 0 1 204 196" fill="none" stroke="url(#arc)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M88 196 A40 40 0 0 1 168 196" fill="none" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M128 150 L162 96" fill="none" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+  <circle cx="172" cy="80" r="15" fill="#e6ebf5"/>
+  <circle cx="172" cy="80" r="27" fill="none" stroke="#e6ebf5" stroke-opacity="0.2" stroke-width="4"/>
+</svg>

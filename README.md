@@ -1,64 +1,83 @@
-# StarBoard - Starlink Dashboard
+# StarBoard
 
-Real-time dashboard for monitoring Starlink satellite internet antenna data.
+Real-time dashboard for a Starlink dish and router. A single Rust executable: double-click it and the dashboard opens in its own window, with live charts. It can also run headless as a web server for phones and other PCs.
 
-## Features
+Every number on the page comes from the dish (`192.168.100.1:9200`), the Starlink router (`192.168.1.1:9000`) or a speed test against `speed.cloudflare.com`. Nothing is simulated or estimated: when a device can't be reached, its panels show it as unreachable.
 
-- **Real-time updates** — polls every second via gRPC or HTTP
-- **Speedtest integration** — runs periodic speed tests with configurable frequency
-- **3 themes** — Dark (default), Light, Cyberpunk
-- **3 languages** — English, Italian, Spanish
-- **Responsive** — works on desktop, tablet, and mobile
-- **Auto fallback** — simulated data when the dish is unreachable
+## What it shows
 
-## Metrics Displayed
+- **Live (1 s):** PoP latency, dropped pings, downlink/uplink traffic, signal quality, uptime, active alerts and outages.
+- **Last 15 minutes:** traffic, latency with dropped pings, latency distribution (median/P90/P99), dish power draw. Data comes from the dish's own 1 Hz history.
+- **Sky map:** the dish's obstruction map (north up), current and ideal pointing, time obstructed, map completeness.
+- **Alignment:** azimuth, elevation, tilt, offset from the ideal pointing reported by the dish.
+- **Event log:** the dish event log since boot (outages, packet loss, Ethernet alerts…) on a timeline.
+- **Long-term history:** StarBoard folds the 1 Hz samples into one point per minute and keeps 7 days in `metrics.jsonl`.
+- **Speed test:** on demand or on a schedule (Cloudflare endpoints); results kept in `speedtests.jsonl`.
+- **Router:** public and CGNAT IP, IPv6, router pings (internet, PoP, dish), PoE power, connected devices with band, signal, link rate and traffic.
+- **System:** hardware/firmware, service class, account state, bandwidth limits, GPS, Ethernet speed, subsystems, snow melt, power save, boot sequence timings.
 
-- Download / Upload speed (Mbps)
-- Latency with quality bar (ms)
-- Uptime with history chart
-- SNR and obstruction gauges
-- Satellite count with animation
-- Dish azimuth / elevation compass
-- System info (hardware/software version, packet loss)
-- Ping decile statistics
-- 24-hour obstruction tracking
-- Speedtest historical averages
+UI in Italian or English, dark or light theme.
 
-## Installation
+## Run
 
 ```bash
-pip install -r requirements.txt
-python app.py
+cargo build --release
 ```
 
-Open `http://localhost:5000` in your browser.
+- **App:** run `target/release/starboard(.exe)`. The window uses the system web view (WebView2 on Windows, preinstalled on Windows 10/11; WKWebView on macOS; WebKitGTK on Linux). Closing the window quits the app.
+- **Web server:** `starboard --server`, then open `http://<pc-address>:5000` from any device on the network.
 
-## Starlink Connection
+Data (history, speed tests, window settings, and `starboard.log` for the app on Windows) lives in the per-user data folder: `%APPDATA%\StarBoard` on Windows, `~/Library/Application Support/StarBoard` on macOS, `~/.local/share/StarBoard` on Linux.
 
-The dashboard connects to the dish at `192.168.100.1:9200` via gRPC automatically.
+| Variable | Default | |
+|---|---|---|
+| `STARBOARD_DISH` | `192.168.100.1:9200` | dish gRPC address |
+| `STARBOARD_ROUTER` | `192.168.1.1:9000` | router gRPC address, `off` to disable |
+| `STARBOARD_BIND` | `0.0.0.0:5000` | listen address for `--server` (the app uses a private loopback port) |
+| `STARBOARD_DATA` | per-user data folder | folder for history, speed tests and logs |
+| `STARBOARD_SPEEDTEST_EVERY_MIN` | `0` | automatic speed test interval (0 = off, max 1440); also settable from the UI |
+| `RUST_LOG` | `info` | log level |
 
-**Requirements:**
-- Connected to Starlink WiFi
-- Dish powered on
-- Port 9200 not blocked by firewall
+Requirements: be on the Starlink network (or route `192.168.100.1` to it), dish powered on. A third-party router in bypass mode still reaches the dish if it routes `192.168.100.0/24`.
 
-To change the dish IP, set the environment variable:
-```bash
-export STARLINK_IP=192.168.1.100
+### Building on Windows
+
+With the MSVC toolchain, install the Visual Studio C++ build tools. With the GNU toolchain (`stable-x86_64-pc-windows-gnu`), a MinGW-w64 toolchain with `dlltool` and `as` on `PATH` is needed (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
+
+MSVC builds link the WebView2 loader statically. GNU builds load `WebView2Loader.dll` at startup, so ship it next to the executable: it is in `target/release/build/webview2-com-sys-*/out/x64/`.
+
+## API
+
+| Endpoint | |
+|---|---|
+| `GET /api/stream` | server-sent events, one `tick` per second with the full snapshot |
+| `GET /api/snapshot` | the same snapshot once |
+| `GET /api/history` | dish 15-minute history and event log |
+| `GET /api/obstruction-map` | obstruction map grid |
+| `GET /api/metrics?hours=24` | per-minute history (1–168 h) |
+| `GET /api/speedtest` | speed test results |
+| `POST /api/speedtest` | start a test (409 if one is running) |
+| `POST /api/speedtest/schedule` | `{"every_min": 60}` |
+
+## Layout
+
 ```
-
-If the dish is unreachable, the dashboard uses realistic simulated data automatically.
-
-## Tech
-
-- **Backend:** Flask (Python), SQLite for history
-- **Frontend:** Vanilla JS, Chart.js, CSS Grid/Flexbox
-- **Data sources:** gRPC (primary), HTTP API (fallback), speedtest-cli
-
-## Author
-
-- [@Cristiaaaaan](https://github.com/Cristiaaaaan)
+src/
+  main.rs       config, startup (window or --server)
+  desktop.rs    native window with the system web view
+  proto.rs      protobuf messages (field numbers from the dish's gRPC reflection)
+  grpc.rs       SpaceX.API.Device.Device/Handle client
+  labels.rs     enum names
+  dish.rs       dish polling and JSON views
+  router.rs     router polling
+  metrics.rs    per-minute recorder
+  speedtest.rs  Cloudflare speed test
+  state.rs      shared state, snapshot
+  web.rs        HTTP API, SSE, embedded assets
+web/            index.html, style.css, js/ (ES modules), vendor/echarts.min.js
+assets/         app icon (icon.ico embedded by build.rs, icon.png for the window)
+```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT; see [LICENSE](LICENSE). ECharts is Apache-2.0.

@@ -1,0 +1,38 @@
+[package]
+name = "starboard"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+description = "Real-time Starlink dashboard (dish + router): desktop app or headless web server"
+repository = "https://github.com/Cristiaaaaan/StarBoard"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+bytes = "1"
+dirs = "7"
+futures-util = "0.3"
+png = "0.18"
+prost = "0.14"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.38"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "net"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tonic = { version = "0.14", default-features = false, features = ["transport", "codegen"] }
+tonic-prost = "0.14"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+wry = "0.58"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
