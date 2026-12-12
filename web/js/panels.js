@@ -183,6 +183,16 @@ function bars(dbm) {
   return `<span class="bars q${q}"><i></i><i></i><i></i><i></i></span>`;
 }
 
+function radioFacts(radios) {
+  if (!radios?.length) return [];
+  const temps = radios.map((r) => fact(t('router.temp', { band: r.band }), r.temp_c != null ? `${num(r.temp_c, 0)} <small>°C</small>` : DASH));
+  const throttled = radios.filter((r) => r.duty_cycle < 100 || r.power_reduction > 0);
+  const state = throttled.length
+    ? `<span class="warn">${h(t('router.throttle_on'))}</span> <small>${throttled.map((r) => `${h(r.band)} ${r.duty_cycle}%`).join(' · ')}</small>`
+    : h(t('router.throttle_off'));
+  return [...temps, fact(t('router.throttle'), state)];
+}
+
 export function router(view) {
   const box = $('router');
   if (!view) {
@@ -206,6 +216,7 @@ export function router(view) {
     fact(t('router.poe'), r.poe ? `${num(r.poe.power_w, 1)} <small>W · ${num(r.poe.input_v, 1)} V · ${h(label(r.poe.state))}</small>` : DASH),
     fact(t('router.uptime'), duration(r.uptime_s)),
     fact(t('router.devices'), r.clients ? t('router.clients', { n: r.clients.length }) : DASH),
+    ...radioFacts(r.radios),
   ].join('');
   let table = `<p class="note">${h(t('router.clients_error'))}</p>`;
   if (r.clients) {

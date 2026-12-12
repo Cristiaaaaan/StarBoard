@@ -35,6 +35,33 @@ pub struct RouterStatus {
     pub poe: Option<Poe>,
     /// `None` when the client list request failed.
     pub clients: Option<Vec<Client>>,
+    /// `None` when the radio stats request failed.
+    pub radios: Option<Vec<Radio>>,
+}
+
+#[derive(Serialize, Clone)]
+pub struct Radio {
+    pub band: String,
+    /// °C; `None` when the router reports no reading (0).
+    pub temp_c: Option<f64>,
+    /// Thermal duty cycle in %; below 100 the radio is being throttled.
+    pub duty_cycle: u32,
+    pub power_reduction: u32,
+}
+
+fn radio_list(stats: Vec<proto::RadioStats>) -> Vec<Radio> {
+    stats
+        .into_iter()
+        .map(|r| {
+            let th = r.thermal_status.unwrap_or_default();
+            Radio {
+                band: labels::radio_band(r.band),
+                temp_c: (th.temp2 != 0.0).then_some(th.temp2),
+                duty_cycle: th.duty_cycle,
+                power_reduction: th.power_reduction,
+            }
+        })
+        .collect()
 }
 
 #[derive(Serialize, Clone)]
@@ -102,7 +129,11 @@ fn client_list(clients: Vec<proto::WifiClient>) -> Vec<Client> {
     out
 }
 
-fn status_view(s: proto::WifiGetStatusResponse, clients: Option<Vec<Client>>) -> RouterStatus {
+fn status_view(
+    s: proto::WifiGetStatusResponse,
+    clients: Option<Vec<Client>>,
+    radios: Option<Vec<Radio>>,
+) -> RouterStatus {
     let info = s.device_info.unwrap_or_default();
     RouterStatus {
         id: info.id,
@@ -126,6 +157,7 @@ fn status_view(s: proto::WifiGetStatusResponse, clients: Option<Vec<Client>>) ->
             input_v: p.vsns_vin,
         }),
         clients,
+        radios,
     }
 }
 
@@ -135,9 +167,11 @@ pub async fn poll(state: Arc<AppState>, client: DeviceClient) {
     let mut was_ok = None;
     loop {
         tick.tick().await;
-        let (status, clients) = tokio::join!(client.wifi_status(), client.wifi_clients());
+        let (status, clients, radios) =
+            tokio::join!(client.wifi_status(), client.wifi_clients(), client.wifi_radio_stats());
         let clients = clients.ok().map(|c| client_list(c.clients));
-        let result = status.map(|s| status_view(s, clients));
+        let radios = radios.ok().map(|r| radio_list(r.radio_stats));
+        let result = status.map(|s| status_view(s, clients, radios));
         if was_ok != Some(result.is_ok()) {
             match &result {
                 Ok(_) => info!("router reachable"),

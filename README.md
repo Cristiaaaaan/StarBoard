@@ -13,7 +13,7 @@ Every number on the page comes from the dish (`192.168.100.1:9200`), the Starlin
 - **Event log:** the dish event log since boot (outages, packet loss, Ethernet alerts…) on a timeline.
 - **Long-term history:** StarBoard folds the 1 Hz samples into one point per minute and keeps 7 days in `metrics.jsonl`.
 - **Speed test:** on demand or on a schedule (Cloudflare endpoints); results kept in `speedtests.jsonl`.
-- **Router:** public and CGNAT IP, IPv6, router pings (internet, PoP, dish), PoE power, connected devices with band, signal, link rate and traffic.
+- **Router:** public and CGNAT IP, IPv6, router pings (internet, PoP, dish), PoE power, temperature and thermal throttling of each Wi-Fi radio, connected devices with band, signal, link rate and traffic.
 - **System:** hardware/firmware, service class, account state, bandwidth limits, GPS, Ethernet speed, subsystems, snow melt, power save, boot sequence timings.
 
 UI in Italian or English, dark or light theme.

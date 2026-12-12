@@ -68,4 +68,7 @@ impl DeviceClient {
     pub async fn wifi_clients(&self) -> Result<crate::proto::WifiGetClientsResponse> {
         fetch!(self, WifiGetClients => WifiGetClients)
     }
+    pub async fn wifi_radio_stats(&self) -> Result<crate::proto::GetRadioStatsResponse> {
+        fetch!(self, GetRadioStats => GetRadioStats)
+    }
 }

@@ -99,6 +99,7 @@ enum_names!(poe_state {
 });
 
 enum_names!(wifi_iface { 0 => "UNKNOWN", 1 => "ETH", 2 => "2.4 GHz", 3 => "5 GHz", 4 => "5 GHz high" });
+enum_names!(radio_band { 0 => "UNKNOWN", 2 => "2.4 GHz", 5 => "5 GHz", 6 => "5 GHz high" });
 
 /// Router client roles. `CONTROLLER` is the router itself.
 pub const ROLE_CONTROLLER: i32 = 3;

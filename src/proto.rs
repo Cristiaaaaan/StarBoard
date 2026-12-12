@@ -15,7 +15,7 @@ pub struct Empty {}
 pub struct Request {
     #[prost(uint64, tag = "1")]
     pub id: u64,
-    #[prost(oneof = "request::Kind", tags = "1004, 1007, 2008, 3002")]
+    #[prost(oneof = "request::Kind", tags = "1004, 1007, 1036, 2008, 3002")]
     pub kind: Option<request::Kind>,
 }
 
@@ -26,6 +26,8 @@ pub mod request {
         GetStatus(super::Empty),
         #[prost(message, tag = "1007")]
         GetHistory(super::Empty),
+        #[prost(message, tag = "1036")]
+        GetRadioStats(super::Empty),
         #[prost(message, tag = "2008")]
         DishGetObstructionMap(super::Empty),
         #[prost(message, tag = "3002")]
@@ -37,13 +39,15 @@ pub mod request {
 pub struct Response {
     #[prost(uint64, tag = "3")]
     pub api_version: u64,
-    #[prost(oneof = "response::Kind", tags = "2004, 2006, 2008, 3002, 3004")]
+    #[prost(oneof = "response::Kind", tags = "1035, 2004, 2006, 2008, 3002, 3004")]
     pub kind: Option<response::Kind>,
 }
 
 pub mod response {
     #[derive(Clone, PartialEq, prost::Oneof)]
     pub enum Kind {
+        #[prost(message, tag = "1035")]
+        GetRadioStats(super::GetRadioStatsResponse),
         #[prost(message, tag = "2004")]
         DishGetStatus(super::DishGetStatusResponse),
         #[prost(message, tag = "2006")]
@@ -506,6 +510,32 @@ pub struct WifiClient {
     pub upload_mb: u32,
     #[prost(uint32, tag = "55")]
     pub download_mb: u32,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub struct GetRadioStatsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub radio_stats: Vec<RadioStats>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub struct RadioStats {
+    /// `WifiConfig.Band`.
+    #[prost(int32, tag = "1")]
+    pub band: i32,
+    #[prost(message, optional, tag = "4")]
+    pub thermal_status: Option<ThermalStatus>,
+}
+
+#[derive(Clone, PartialEq, Message)]
+pub struct ThermalStatus {
+    /// Radio temperature; router API 137 fills `temp2` and leaves `temp` at 0.
+    #[prost(double, tag = "3")]
+    pub temp2: f64,
+    #[prost(uint32, tag = "4")]
+    pub power_reduction: u32,
+    #[prost(uint32, tag = "5")]
+    pub duty_cycle: u32,
 }
 
 #[derive(Clone, PartialEq, Message)]
