@@ -1,10 +1,13 @@
-# StarBoard
+<img src=".github/readme/banner.svg" width="100%" alt="StarBoard: real-time dashboard for a Starlink dish and router. Rust, tokio, axum, tonic, wry. v2.0.0, MIT.">
 
-Real-time dashboard for a Starlink dish and router. A single Rust executable: double-click it and the dashboard opens in its own window, with live charts. It can also run headless as a web server for phones and other PCs.
+A single Rust executable: double-click it and the dashboard opens in its own window, with live charts. It can also run headless as a web server for phones and other PCs.
 
 Every number on the page comes from the dish (`192.168.100.1:9200`), the Starlink router (`192.168.1.1:9000`) or a speed test against `speed.cloudflare.com`. Nothing is simulated or estimated: when a device can't be reached, its panels show it as unreachable.
 
-## What it shows
+<img src=".github/readme/features.svg" width="100%" alt="Features: live data every second, last 15 minutes, sky map, event log, 7-day history, speed test, router and system details.">
+
+<details>
+<summary><b>Everything it shows</b></summary>
 
 - **Live (1 s):** PoP latency, dropped pings, downlink/uplink traffic, signal quality, uptime, active alerts and outages.
 - **Last 15 minutes:** traffic, latency with dropped pings, latency distribution (median/P90/P99), dish power draw. Data comes from the dish's own 1 Hz history.
@@ -17,6 +20,8 @@ Every number on the page comes from the dish (`192.168.100.1:9200`), the Starlin
 - **System:** hardware/firmware, service class, account state, bandwidth limits, GPS, Ethernet speed, subsystems, snow melt, power save, boot sequence timings.
 
 UI in Italian or English, dark or light theme.
+
+</details>
 
 ## Run
 
