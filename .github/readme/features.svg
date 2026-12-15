@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
 <style>
-text{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;fill:#e8e8ea;font-size:13px} .m{fill:#8b8b93} .a{fill:#ff2d44} .b{font-weight:700}
+text{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;fill:#e8e8ea;font-size:13px} .m{fill:#8b8b93} .a{fill:#39d353} .b{font-weight:700}
 .p{animation:pop 12.0s infinite backwards;transform-box:fill-box;transform-origin:center}
 .f{animation:fade 12.0s infinite backwards}
 @keyframes pop{0%{opacity:0;transform:scale(.2)}2%,88%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(.2)}}
 @keyframes fade{0%{opacity:0}3%,88%{opacity:1}92%,100%{opacity:0}}
 </style>
-<rect x=".5" y=".5" width="899" height="339" rx="14" fill="#0d0d10" stroke="#26262c"/>
-<rect x="28" y="26" width="12" height="12" rx="2" fill="#ff2d44"/><text x="50" y="37" class="b" font-size="16">features</text><text x="144" y="37" class="m">starboard --server</text>
-<rect x="30" y="65" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:0.40s"/>
+<rect x=".5" y=".5" width="899" height="339" rx="14" fill="#0d1117" stroke="#262c36"/>
+<rect x="28" y="26" width="12" height="12" rx="2" fill="#39d353"/><text x="50" y="37" class="b" font-size="16">features</text><text x="144" y="37" class="m">starboard --server</text>
+<rect x="30" y="65" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:0.40s"/>
 <text x="50" y="74" class="b f" style="animation-delay:0.50s" font-size="14">live · 1 s</text>
 <text x="159" y="74" class="m f" style="animation-delay:0.60s">PoP latency, dropped pings, traffic, signal quality, alerts, outages</text>
-<rect x="30" y="99" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:0.75s"/>
+<rect x="30" y="99" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:0.75s"/>
 <text x="50" y="108" class="b f" style="animation-delay:0.85s" font-size="14">15 minutes</text>
 <text x="159" y="108" class="m f" style="animation-delay:0.95s">traffic, latency P50/P90/P99, dish power draw from its 1 Hz history</text>
-<rect x="30" y="133" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:1.10s"/>
+<rect x="30" y="133" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:1.10s"/>
 <text x="50" y="142" class="b f" style="animation-delay:1.20s" font-size="14">sky map</text>
 <text x="159" y="142" class="m f" style="animation-delay:1.30s">obstruction map, current and ideal pointing, azimuth, elevation, tilt</text>
-<rect x="30" y="167" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:1.45s"/>
+<rect x="30" y="167" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:1.45s"/>
 <text x="50" y="176" class="b f" style="animation-delay:1.55s" font-size="14">event log</text>
 <text x="159" y="176" class="m f" style="animation-delay:1.65s">outages, packet loss and Ethernet alerts since boot, on a timeline</text>
-<rect x="30" y="201" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:1.80s"/>
+<rect x="30" y="201" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:1.80s"/>
 <text x="50" y="210" class="b f" style="animation-delay:1.90s" font-size="14">history</text>
 <text x="159" y="210" class="m f" style="animation-delay:2.00s">one point per minute, 7 days kept in metrics.jsonl</text>
-<rect x="30" y="235" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:2.15s"/>
+<rect x="30" y="235" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:2.15s"/>
 <text x="50" y="244" class="b f" style="animation-delay:2.25s" font-size="14">speed test</text>
 <text x="159" y="244" class="m f" style="animation-delay:2.35s">on demand or scheduled against Cloudflare, kept in speedtests.jsonl</text>
-<rect x="30" y="269" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:2.50s"/>
+<rect x="30" y="269" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:2.50s"/>
 <text x="50" y="278" class="b f" style="animation-delay:2.60s" font-size="14">router</text>
 <text x="159" y="278" class="m f" style="animation-delay:2.70s">public/CGNAT IP, pings, PoE power, Wi-Fi radio temps, devices</text>
-<rect x="30" y="303" width="10" height="10" rx="2" fill="#ff2d44" class="p" style="animation-delay:2.85s"/>
+<rect x="30" y="303" width="10" height="10" rx="2" fill="#39d353" class="p" style="animation-delay:2.85s"/>
 <text x="50" y="312" class="b f" style="animation-delay:2.95s" font-size="14">system</text>
 <text x="159" y="312" class="m f" style="animation-delay:3.05s">hardware, firmware, GPS, bandwidth limits, snow melt, boot timings</text>
 </svg>
